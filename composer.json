@@ -1,0 +1,42 @@
+{
+    "name": "se7enxweb/exp_attribute_validation",
+    "description": "Exponential Attribute Validation: extra validation rules for the fields of existing content classes, set in an INI file (pattern, length, words, number range, allowed and forbidden values, unique, date windows and date comparisons, required-if, URL, email and phone formats, and rule types of your own), shown next to the field like the kernel's own errors.",
+    "type": "exponential-extension",
+    "version": "1.0.0",
+    "keywords": [
+        "Exponential",
+        "extension",
+        "validation",
+        "content edit",
+        "form validation",
+        "regular expression",
+        "unique",
+        "content class"
+    ],
+    "homepage": "https://github.com/se7enxweb/exp_attribute_validation",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "7x",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/se7enxweb/exp_attribute_validation/issues",
+        "source": "https://github.com/se7enxweb/exp_attribute_validation",
+        "docs": "https://github.com/se7enxweb/exp_attribute_validation/tree/main/doc",
+        "security": "https://github.com/se7enxweb/exp_attribute_validation/blob/main/SECURITY.md"
+    },
+    "require": {
+        "php": ">=7.4",
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
+    },
+    "suggest": {
+        "ext-mbstring": "Counts characters of non-Latin text exactly (a fallback is built in)"
+    },
+    "extra": {
+        "exponential": { "status": "supported" },
+        "exponential-extension-name": "exp_attribute_validation",
+        "ezpublish-legacy-extension-name": "exp_attribute_validation"
+    }
+}
