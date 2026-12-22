@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+Updated: the rules, rule types and value readers are read once per request and siteaccess, so a persistent PHP
+worker (Velocity) applies attributevalidation.ini changes and per-siteaccess rules.
+
 ## 1.0.0
 
 Added: validation rules for the fields of existing content classes, configured in attributevalidation.ini per

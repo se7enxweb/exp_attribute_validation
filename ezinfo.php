@@ -11,7 +11,7 @@ class exp_attribute_validationInfo
     {
         return array(
             'Name' => '<a href="https://github.com/se7enxweb/exp_attribute_validation">Exponential Attribute Validation</a>',
-            'Version' => "1.0.0",
+            'Version' => "1.0.1",
             'Official status' => "Supported",
             'Copyright' => 'Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.',
             'License' => 'GNU General Public License v2.0 (or any later version)',
