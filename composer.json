@@ -2,7 +2,7 @@
     "name": "se7enxweb/exp_attribute_validation",
     "description": "Exponential Attribute Validation: extra validation rules for the fields of existing content classes, set in an INI file (pattern, length, words, number range, allowed and forbidden values, unique, date windows and date comparisons, required-if, URL, email and phone formats, and rule types of your own), shown next to the field like the kernel's own errors.",
     "type": "exponential-extension",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "keywords": [
         "Exponential",
         "extension",
