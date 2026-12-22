@@ -36,6 +36,14 @@ class expAttributeValidationValueReader implements expAttributeValidationValueRe
     protected static $readers = array();
 
     /**
+     * Forgets the readers made so far (expAttributeValidation::reset(), a new request or siteaccess).
+     */
+    public static function reset()
+    {
+        self::$readers = array();
+    }
+
+    /**
      * The reader for a datatype: the class named in [ValueSettings] ReaderClass[<datatype>], or this one.
      *
      * @param string $dataType
@@ -43,6 +51,7 @@ class expAttributeValidationValueReader implements expAttributeValidationValueRe
      */
     public static function forDataType( $dataType )
     {
+        expAttributeValidation::refresh();
         if ( isset( self::$readers[$dataType] ) )
             return self::$readers[$dataType];
         $reader = null;

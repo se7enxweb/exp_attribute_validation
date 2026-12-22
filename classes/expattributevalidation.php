@@ -32,6 +32,13 @@ class expAttributeValidation
     /** @var expAttributeValidationRuleInterface[] type => instance */
     protected static $instances = array();
 
+    /**
+     * @var string|null the request and siteaccess $rules and $instances were read for, see refresh(). A persistent
+     * PHP worker (Velocity) serves many requests, for different siteaccesses, in one process: without it the first
+     * rule set read would stay for the worker's whole life.
+     */
+    protected static $stateKey = null;
+
     /** @var array the rule types that come with the extension */
     protected static $builtInTypes = array(
         'pattern' => 'expAttributeValidationRulePattern',
@@ -53,6 +60,35 @@ class expAttributeValidation
     {
         self::$rules = null;
         self::$instances = array();
+        self::$stateKey = null;
+        if ( class_exists( 'expAttributeValidationValueReader' ) )
+            expAttributeValidationValueReader::reset();
+    }
+
+    /**
+     * The request and siteaccess the read rules belong to: the request's start time (set per request by the kernel
+     * and by Velocity, the way the kernel keys its own per-request caches) and the siteaccess name.
+     *
+     * @return string
+     */
+    public static function stateKey()
+    {
+        $request = isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (string)$_SERVER['REQUEST_TIME_FLOAT'] : '';
+        $siteAccess = isset( $GLOBALS['eZCurrentAccess']['name'] ) ? (string)$GLOBALS['eZCurrentAccess']['name'] : '';
+        return $request . '|' . $siteAccess;
+    }
+
+    /**
+     * Forgets what was read for another request or siteaccess, so INI changes and per-siteaccess rules apply in a
+     * long-running worker. Called before every read of the kept state.
+     */
+    public static function refresh()
+    {
+        $key = self::stateKey();
+        if ( self::$stateKey === $key )
+            return;
+        self::reset();
+        self::$stateKey = $key;
     }
 
     /**
@@ -106,6 +142,7 @@ class expAttributeValidation
      */
     public static function rules()
     {
+        self::refresh();
         if ( self::$rules !== null )
             return self::$rules;
         self::$rules = array();
@@ -165,6 +202,7 @@ class expAttributeValidation
     public static function ruleType( $type )
     {
         $type = strtolower( trim( (string)$type ) );
+        self::refresh();
         if ( array_key_exists( $type, self::$instances ) )
             return self::$instances[$type];
         $classes = self::setting( 'RuleTypes', 'Class', array() );

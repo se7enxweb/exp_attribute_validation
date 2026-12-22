@@ -319,5 +319,28 @@ expAttributeValidation::$settings['GeneralSettings'] = array( 'Enabled' => 'disa
 $outcome = $handler->validateInput( $http, $module, $class, new testObject(), $version, $attributes, 1, 'eng-GB', false, array() );
 check( 'handler: Enabled=disabled does nothing', $outcome['is_valid'] === true );
 
+// --- a persistent worker: the rules read for one request or siteaccess are not kept for the next
+$_SERVER['REQUEST_TIME_FLOAT'] = 2000.5;
+$GLOBALS['eZCurrentAccess']['name'] = 'site';
+expAttributeValidation::$settings = array(
+    'RuleSettings' => array( 'RuleList' => array( 'a' ) ),
+    'Rule_a' => array( 'ContentClass' => 'event', 'Attribute' => 'title', 'Type' => 'length', 'Min' => '5' ),
+);
+expAttributeValidation::reset();
+check( 'worker: first request reads its rules', count( expAttributeValidation::rules() ) === 1 );
+expAttributeValidation::$settings['RuleSettings']['RuleList'][] = 'b';
+expAttributeValidation::$settings['Rule_b'] = array( 'ContentClass' => 'event', 'Attribute' => 'title', 'Type' => 'words', 'Min' => '3' );
+check( 'worker: rules kept within one request', count( expAttributeValidation::rules() ) === 1 );
+$_SERVER['REQUEST_TIME_FLOAT'] = 2001.5;
+check( 'worker: the next request reads the changed settings', count( expAttributeValidation::rules() ) === 2 );
+expAttributeValidation::$settings['RuleSettings']['RuleList'] = array( 'a' );
+$GLOBALS['eZCurrentAccess']['name'] = 'other';
+check( 'worker: another siteaccess reads its own rules', count( expAttributeValidation::rules() ) === 1 );
+$first = expAttributeValidation::ruleType( 'length' );
+expAttributeValidation::$settings['RuleTypes'] = array( 'Class' => array( 'length' => 'expAttributeValidationExampleRuleNoShouting' ) );
+check( 'worker: rule type kept within one request', $first instanceof expAttributeValidationRuleLength && expAttributeValidation::ruleType( 'length' ) === $first );
+$_SERVER['REQUEST_TIME_FLOAT'] = 2002.5;
+check( 'worker: rule type of the next request follows the settings', expAttributeValidation::ruleType( 'length' ) instanceof expAttributeValidationExampleRuleNoShouting );
+
 echo ( $fail ? "FAIL" : "PASS" ) . ": $n checks, $fail failed\n";
 exit( $fail ? 1 : 0 );
